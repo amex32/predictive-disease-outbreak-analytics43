@@ -1,0 +1,363 @@
+{
+  "generated_at": "2026-04-18T06:10:20.117228+00:00",
+  "total": 17,
+  "events": [
+    {
+      "id": "e9596170bb39",
+      "source": "WHO",
+      "title": "WHO validates elimination of trachoma as a public health problem in Libya",
+      "summary": "WHO today announced that Libya has eliminated trachoma as a public health problem, a landmark victory for public health in WHO\u2019s Eastern Mediterranean Region. This hard-won achievement protects future generations from preventable blindness and provides a powerful reminder that countries can overcome neglected tropical diseases despite persisting challenges.",
+      "url": "https://www.who.int/news/item/18-02-2026-who-validates-elimination-of-trachoma-as-a-public-health-problem-in-libya",
+      "published": "Wed, 18 Feb 2026 14:24:32 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Libya",
+      "country": "Libya",
+      "lat": 26.3,
+      "lon": 17.2,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown pathogen",
+        "Libya"
+      ],
+      "raw_text": "WHO validates elimination of trachoma as a public health problem in Libya WHO today announced that Libya has eliminated trachoma as a public health problem, a landmark victory for public health in WHO\u2019s Eastern Mediterranean Region. This hard-won achievement protects future generations from preventable blindness and provides a powerful reminder that countries can overcome neglected tropical diseases despite persisting challenges."
+    },
+    {
+      "id": "dee8bcf8a7bc",
+      "source": "WHO",
+      "title": "Conflict deepens health crisis across Middle East, WHO says",
+      "summary": "More than ten days into the latest escalation of conflict in the Middle East, health systems across the Region are coming under strain as injuries and displacement rise, attacks on health care continue, and public health risks increase. National health authorities in Iran report more than 1300 deaths and 9000 injuries, and in Lebanon report at least 570 deaths and more than 1400 injuries. In Israe",
+      "url": "https://www.who.int/news/item/11-03-2026-conflict-deepens-health-crisis-across-middle-east--who-says",
+      "published": "Wed, 11 Mar 2026 14:18:29 Z",
+      "pathogen": "Cholera",
+      "location": "Afghanistan",
+      "country": "Afghanistan",
+      "lat": 33.9,
+      "lon": 67.7,
+      "severity": "critical",
+      "affected_count": 1300,
+      "tags": [
+        "Afghanistan",
+        "Cholera",
+        "critical"
+      ],
+      "raw_text": "Conflict deepens health crisis across Middle East, WHO says More than ten days into the latest escalation of conflict in the Middle East, health systems across the Region are coming under strain as injuries and displacement rise, attacks on health care continue, and public health risks increase. National health authorities in Iran report more than 1300 deaths and 9000 injuries, and in Lebanon report at least 570 deaths and more than 1400 injuries. In Israel, authorities report 15 deaths and 2142 injuries. At the same time, the conflict is affecting the very services meant to save lives. In Iran, WHO has verified 18 attacks on health care since 28 February, resulting in 8 deaths among health workers. Over the same period in Lebanon, 25 attacks on health care have resulted in 16 deaths and 2"
+    },
+    {
+      "id": "a94c26f47e8a",
+      "source": "WHO",
+      "title": "Chile becomes the first country in the Americas to be verified by WHO for the elimination of leprosy",
+      "summary": "The World Health Organization (WHO), together with the Pan American Health Organization (PAHO), congratulates Chile for becoming the first country in the Americas \u2013 and the second globally \u2013 to be officially verified as having eliminated leprosy disease.",
+      "url": "https://www.who.int/news/item/04-03-2026-chile-becomes-the-first-country-in-the-americas-to-be-verified-by-who-for-the-elimination-of-leprosy",
+      "published": "Wed, 04 Mar 2026 14:57:17 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Chile",
+      "country": "Chile",
+      "lat": -35.7,
+      "lon": -71.5,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown pathogen",
+        "Chile"
+      ],
+      "raw_text": "Chile becomes the first country in the Americas to be verified by WHO for the elimination of leprosy The World Health Organization (WHO), together with the Pan American Health Organization (PAHO), congratulates Chile for becoming the first country in the Americas \u2013 and the second globally \u2013 to be officially verified as having eliminated leprosy disease."
+    },
+    {
+      "id": "d6662dbaff06",
+      "source": "WHO",
+      "title": "Preventive cholera vaccination resumes as global supply reaches critical milestone",
+      "summary": "First preventive campaign in over three years launches in Mozambique, with others planned in Bangladesh and the Democratic Republic of the Congo",
+      "url": "https://www.who.int/news/item/04-02-2026-preventive-cholera-vaccination-resumes-as-global-supply-reaches-critical-milestone",
+      "published": "Wed, 04 Feb 2026 14:20:30 Z",
+      "pathogen": "Cholera",
+      "location": "Bangladesh",
+      "country": "Bangladesh",
+      "lat": 23.7,
+      "lon": 90.4,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Bangladesh",
+        "Cholera"
+      ],
+      "raw_text": "Preventive cholera vaccination resumes as global supply reaches critical milestone First preventive campaign in over three years launches in Mozambique, with others planned in Bangladesh and the Democratic Republic of the Congo"
+    },
+    {
+      "id": "ca8be748570a",
+      "source": "WHO",
+      "title": "WHO recommends new diagnostic tools to help end TB",
+      "summary": "On World TB Day, the World Health Organization (WHO) is urging countries to accelerate action to end tuberculosis (TB) and expand access to lifesaving services by using new innovations such as  diagnostic tests that can be used near the point-of-care and tongue swabs that can help detect the disease faster reaching more people.",
+      "url": "https://www.who.int/news/item/24-03-2026-who-recommends-new-diagnostic-tools-to-help-end-tb",
+      "published": "Tue, 24 Mar 2026 08:29:49 Z",
+      "pathogen": "Tuberculosis",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Tuberculosis",
+        "Unknown"
+      ],
+      "raw_text": "WHO recommends new diagnostic tools to help end TB On World TB Day, the World Health Organization (WHO) is urging countries to accelerate action to end tuberculosis (TB) and expand access to lifesaving services by using new innovations such as  diagnostic tests that can be used near the point-of-care and tongue swabs that can help detect the disease faster reaching more people."
+    },
+    {
+      "id": "27a5478ab31d",
+      "source": "WHO",
+      "title": "Global commitment on display as countries negotiate key annex to the Pandemic Agreement",
+      "summary": "Member States of the World Health Organization (WHO) concluded a weeklong round of negotiations on draft annex for Pathogen Access and Benefit Sharing (PABS) \u2013 a key component of the WHO Pandemic Agreement.\n\nThe fifth meeting of the Intergovernmental Working Group on the WHO Pandemic Agreement (IGWG) \u2013 set up by the World Health Assembly (WHA) last year to negotiate the PABS annex \u2013 wrapped up ove",
+      "url": "https://www.who.int/news/item/17-02-2026-global-commitment-on-display-as-countries-negotiate-key-annex-to-the-pandemic-agreement",
+      "published": "Tue, 17 Feb 2026 09:24:36 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "critical",
+      "affected_count": null,
+      "tags": [
+        "Unknown pathogen",
+        "critical",
+        "Unknown"
+      ],
+      "raw_text": "Global commitment on display as countries negotiate key annex to the Pandemic Agreement Member States of the World Health Organization (WHO) concluded a weeklong round of negotiations on draft annex for Pathogen Access and Benefit Sharing (PABS) \u2013 a key component of the WHO Pandemic Agreement.\n\nThe fifth meeting of the Intergovernmental Working Group on the WHO Pandemic Agreement (IGWG) \u2013 set up by the World Health Assembly (WHA) last year to negotiate the PABS annex \u2013 wrapped up over the weekend after productive discussions from 9\u201314 February 2026."
+    },
+    {
+      "id": "4ed5ff8f1902",
+      "source": "WHO",
+      "title": "After three years of conflict, Sudan faces a deeper health crisis",
+      "summary": "After three years of war, Sudan now accounts for the world\u2019s largest humanitarian crisis, with 34 million people needing aid, 21 million lacking health services, and repeated attacks crippling a medical system already weakened by disease and hunger.\n\nWhile the situation is improving in some states, the health crisis is deepening in areas where fighting continues. Disease outbreaks and malnutrition",
+      "url": "https://www.who.int/news/item/14-04-2026-after-three-years-of-conflict--sudan-faces-a-deeper-health-crisis",
+      "published": "Tue, 14 Apr 2026 16:02:23 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Sudan",
+      "country": "Sudan",
+      "lat": 12.9,
+      "lon": 30.2,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown pathogen",
+        "Sudan"
+      ],
+      "raw_text": "After three years of conflict, Sudan faces a deeper health crisis After three years of war, Sudan now accounts for the world\u2019s largest humanitarian crisis, with 34 million people needing aid, 21 million lacking health services, and repeated attacks crippling a medical system already weakened by disease and hunger.\n\nWhile the situation is improving in some states, the health crisis is deepening in areas where fighting continues. Disease outbreaks and malnutrition are rising, while access to health services shrink, and funding falls short."
+    },
+    {
+      "id": "d5c1a9d430f3",
+      "source": "WHO",
+      "title": "WHO and France shift One Health vision to action with new high-impact initiatives",
+      "summary": "The World Health Organization (WHO) and France hosted the One Health Summit on World Health Day 2026, announcing new initiatives to protect human, animal, and environmental health through the One Health approach. The Summit highlighted urgent global challenges such as climate change, zoonotic diseases, and health inequities, aiming to prevent future health crises by fostering cross-sector collabor",
+      "url": "https://www.who.int/news/item/07-04-2026-who-and-france-shift-one-health-vision-to-action-with-new-high-impact-initiatives",
+      "published": "Tue, 07 Apr 2026 19:02:21 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "France",
+      "country": "France",
+      "lat": 46.2,
+      "lon": 2.2,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown pathogen",
+        "France"
+      ],
+      "raw_text": "WHO and France shift One Health vision to action with new high-impact initiatives The World Health Organization (WHO) and France hosted the One Health Summit on World Health Day 2026, announcing new initiatives to protect human, animal, and environmental health through the One Health approach. The Summit highlighted urgent global challenges such as climate change, zoonotic diseases, and health inequities, aiming to prevent future health crises by fostering cross-sector collaboration and scientific guidance."
+    },
+    {
+      "id": "1149f1f23644",
+      "source": "WHO",
+      "title": "Four in ten cancer cases could be prevented globally",
+      "summary": "Up to four in ten cancer cases worldwide could be prevented, according to a new global analysis from the World Health Organization (WHO) and its International Agency for Research on Cancer (IARC). The study examines 30 preventable causes, including tobacco, alcohol, high body mass index, physical inactivity, air pollution, ultraviolet radiation \u2013 and for the first time \u2013 nine cancer-causing infect",
+      "url": "https://www.who.int/news/item/03-02-2026-four-in-ten-cancer-cases-could-be-prevented-globally",
+      "published": "Tue, 03 Feb 2026 11:33:19 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown pathogen",
+        "Unknown"
+      ],
+      "raw_text": "Four in ten cancer cases could be prevented globally Up to four in ten cancer cases worldwide could be prevented, according to a new global analysis from the World Health Organization (WHO) and its International Agency for Research on Cancer (IARC). The study examines 30 preventable causes, including tobacco, alcohol, high body mass index, physical inactivity, air pollution, ultraviolet radiation \u2013 and for the first time \u2013 nine cancer-causing infections."
+    },
+    {
+      "id": "d8d4315a4bc5",
+      "source": "WHO",
+      "title": "Communities unite to address stigma and discrimination affecting people with neglected tropical diseases",
+      "summary": "Marking World Neglected Tropical Diseases (NTDs) Day, the World Health Organization (WHO) warns that millions of people living with NTDs continue to face profound and often unseen suffering due to discrimination, social stigma and untreated mental health conditions. Under the rallying theme \"Unite. Act. Eliminate.\", WHO and partners urge governments to integrate mental health care into NTD elimina",
+      "url": "https://www.who.int/news/item/30-01-2026-communities-unite-to-address-stigma-and-discrimination-affecting-people-with-neglected-tropical-diseases",
+      "published": "Thu, 29 Jan 2026 19:06:53 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown pathogen",
+        "Unknown"
+      ],
+      "raw_text": "Communities unite to address stigma and discrimination affecting people with neglected tropical diseases Marking World Neglected Tropical Diseases (NTDs) Day, the World Health Organization (WHO) warns that millions of people living with NTDs continue to face profound and often unseen suffering due to discrimination, social stigma and untreated mental health conditions. Under the rallying theme \"Unite. Act. Eliminate.\", WHO and partners urge governments to integrate mental health care into NTD elimination efforts, ensuring that no one is left behind in pain or isolation."
+    },
+    {
+      "id": "a0aac3dd6f99",
+      "source": "WHO",
+      "title": "Denmark becomes first country in the European Union to eliminate mother-to-child transmission of HIV and syphilis",
+      "summary": "The World Health Organization (WHO) has certified Denmark for the elimination of mother-to-child transmission (EMTCT) of HIV and syphilis, recognizing the country's sustained commitment to ensuring every child is born free of these infections.",
+      "url": "https://www.who.int/news/item/27-02-2026-denmark-becomes-first-country-in-the-european-union-to-eliminate-of-mother-to-child-transmission-of-hiv-and-syphilis",
+      "published": "Thu, 26 Feb 2026 17:17:17 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown pathogen",
+        "Unknown"
+      ],
+      "raw_text": "Denmark becomes first country in the European Union to eliminate mother-to-child transmission of HIV and syphilis The World Health Organization (WHO) has certified Denmark for the elimination of mother-to-child transmission (EMTCT) of HIV and syphilis, recognizing the country's sustained commitment to ensuring every child is born free of these infections."
+    },
+    {
+      "id": "7343a33898c2",
+      "source": "WHO",
+      "title": "First-ever WHO Forum unites 800+ Collaborating Centres for stronger scientific collaboration",
+      "summary": "The World Health Organization (WHO) has convened the historic first Global Forum of Collaborating Centres\u2014one of the world\u2019s largest and most diverse public health networks\u2014bringing together representatives from over 800 institutions designated as WHO Collaborating Centres (CCs) across more than 80 countries.",
+      "url": "https://www.who.int/news/item/09-04-2026-first-ever-who-forum-unites-800--collaborating-centres-for-stronger-scientific-collaboration",
+      "published": "Thu, 09 Apr 2026 15:59:24 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown pathogen",
+        "Unknown"
+      ],
+      "raw_text": "First-ever WHO Forum unites 800+ Collaborating Centres for stronger scientific collaboration The World Health Organization (WHO) has convened the historic first Global Forum of Collaborating Centres\u2014one of the world\u2019s largest and most diverse public health networks\u2014bringing together representatives from over 800 institutions designated as WHO Collaborating Centres (CCs) across more than 80 countries."
+    },
+    {
+      "id": "d76cf17586b1",
+      "source": "WHO",
+      "title": "WHO Member States agree to extend negotiations on key annex to the Pandemic Agreement",
+      "summary": "WHO Member States have agreed to extend negotiations on the Pathogen Access and Benefit Sharing (PABS) annex to the WHO Pandemic Agreement, with discussions to resume in late\u2011April ahead of its scheduled consideration by the World Health Assembly (WHA) in May.",
+      "url": "https://www.who.int/news/item/28-03-2026-who-member-states-agree-to-extend-negotiations-on-key-annex-to-the-pandemic-agreement",
+      "published": "Sat, 28 Mar 2026 19:14:12 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "critical",
+      "affected_count": null,
+      "tags": [
+        "Unknown pathogen",
+        "critical",
+        "Unknown"
+      ],
+      "raw_text": "WHO Member States agree to extend negotiations on key annex to the Pandemic Agreement WHO Member States have agreed to extend negotiations on the Pathogen Access and Benefit Sharing (PABS) annex to the WHO Pandemic Agreement, with discussions to resume in late\u2011April ahead of its scheduled consideration by the World Health Assembly (WHA) in May."
+    },
+    {
+      "id": "b60a9574ff5c",
+      "source": "WHO",
+      "title": "WHO calls for action: \u201cTogether for health. Stand with science.\u201d to mark World Health Day",
+      "summary": "The World Health Organization (WHO) today calls on people everywhere to renew their commitment to working together and supporting science as the twin engines driving better health, under the World Health Day 2026 theme: \u201cTogether for health. Stand with science.\u201d The campaign marks the anniversary of WHO\u2019s founding on 7 April 1948, launching a year-long public health campaign.",
+      "url": "https://www.who.int/news/item/06-04-2026-who-calls-for-action---together-for-health.-stand-with-science.--to-mark-world-health-day",
+      "published": "Mon, 06 Apr 2026 08:36:50 Z",
+      "pathogen": "Unknown pathogen",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown pathogen",
+        "Unknown"
+      ],
+      "raw_text": "WHO calls for action: \u201cTogether for health. Stand with science.\u201d to mark World Health Day The World Health Organization (WHO) today calls on people everywhere to renew their commitment to working together and supporting science as the twin engines driving better health, under the World Health Day 2026 theme: \u201cTogether for health. Stand with science.\u201d The campaign marks the anniversary of WHO\u2019s founding on 7 April 1948, launching a year-long public health campaign."
+    },
+    {
+      "id": "e4bf0c6547c9",
+      "source": "WHO",
+      "title": "Six years after COVID-19\u2019s global alarm: Is the world better prepared for the next pandemic?",
+      "summary": "Progress made during the six years, since the declaration of COVID-19 as a Public Health Emergency of International Concern, in preparing for a future pandemic, and what remains to be done.",
+      "url": "https://www.who.int/news/item/02-02-2026-six-years-after-covid-19-s-global-alarm-is-the-world-better-prepared-for-the-next-pandemic",
+      "published": "Mon, 02 Feb 2026 22:30:09 Z",
+      "pathogen": "COVID-19",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "critical",
+      "affected_count": null,
+      "tags": [
+        "Unknown",
+        "critical",
+        "COVID-19"
+      ],
+      "raw_text": "Six years after COVID-19\u2019s global alarm: Is the world better prepared for the next pandemic? Progress made during the six years, since the declaration of COVID-19 as a Public Health Emergency of International Concern, in preparing for a future pandemic, and what remains to be done."
+    },
+    {
+      "id": "49855c571281",
+      "source": "WHO",
+      "title": "Recommendations for influenza vaccine composition for the 2026-2027 northern hemisphere season",
+      "summary": "The World Health Organization (WHO) today announced recommendations for the viral composition of influenza (or \u201cflu\u201d) vaccines for the 2026-2027 northern hemisphere influenza season. The announcement was made following a 4-day consultation examining global influenza surveillance data.",
+      "url": "https://www.who.int/news/item/27-02-2026-recommendations-for-influenza-vaccine-composition-for-the-2026-2027-northern-hemisphere-season",
+      "published": "Fri, 27 Feb 2026 10:01:29 Z",
+      "pathogen": "Influenza",
+      "location": "Unknown",
+      "country": "Unknown",
+      "lat": null,
+      "lon": null,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "low",
+        "Unknown",
+        "Influenza"
+      ],
+      "raw_text": "Recommendations for influenza vaccine composition for the 2026-2027 northern hemisphere season The World Health Organization (WHO) today announced recommendations for the viral composition of influenza (or \u201cflu\u201d) vaccines for the 2026-2027 northern hemisphere influenza season. The announcement was made following a 4-day consultation examining global influenza surveillance data."
+    },
+    {
+      "id": "a1ae6f31a623",
+      "source": "WHO",
+      "title": "Statement on the planned hepatitis B birth dose vaccine trial in Guinea-Bissau",
+      "summary": "WHO statement on a planned hepatitis B birth dose vaccine trial in Guinea-Bissau.",
+      "url": "https://www.who.int/news/item/13-02-2026-statement-on-the-planned-hepatitis-b-birth-dose-vaccine-trial-in-guinea-bissau",
+      "published": "Fri, 13 Feb 2026 18:18:53 Z",
+      "pathogen": "Hepatitis",
+      "location": "Guinea",
+      "country": "Guinea",
+      "lat": 9.9,
+      "lon": -11.4,
+      "severity": "low",
+      "affected_count": null,
+      "tags": [
+        "Guinea",
+        "low",
+        "Hepatitis"
+      ],
+      "raw_text": "Statement on the planned hepatitis B birth dose vaccine trial in Guinea-Bissau WHO statement on a planned hepatitis B birth dose vaccine trial in Guinea-Bissau."
+    }
+  ]
+}

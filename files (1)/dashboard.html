@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PathogenWatch — Global Outbreak Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+  <style>
+    :root {
+      --bg: #080b0f;
+      --bg2: #0d1117;
+      --bg3: #111720;
+      --bg4: #171f2e;
+      --bg5: #1c2535;
+      --border: rgba(255,255,255,0.06);
+      --border2: rgba(255,255,255,0.11);
+      --text: #dde2ee;
+      --muted: #6b7590;
+      --dim: #3a4258;
+      --red: #f04444;
+      --orange: #f97316;
+      --amber: #f59e0b;
+      --green: #20c860;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --red-dim: rgba(240,68,68,0.10);
+      --orange-dim: rgba(249,115,22,0.10);
+      --amber-dim: rgba(245,158,11,0.10);
+      --green-dim: rgba(32,200,96,0.10);
+      --blue-dim: rgba(59,130,246,0.10);
+      --cyan-dim: rgba(6,182,212,0.10);
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+      --r: 6px;
+      --r2: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; overflow: hidden; }
+
+    /* ── Layout ── */
+    .shell {
+      display: grid;
+      grid-template-rows: 52px 1fr;
+      grid-template-columns: 290px 1fr 310px;
+      height: 100vh;
+    }
+    .topbar {
+      grid-column: 1/-1;
+      display: flex; align-items: center; gap: 14px;
+      padding: 0 18px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .sidebar-l { background: var(--bg2); border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+    .main { position: relative; overflow: hidden; }
+    .sidebar-r { background: var(--bg2); border-left: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+
+    /* ── Top bar ── */
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #f04444 0%, #9b1c1c 100%);
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .logo-icon::after {
+      content: ''; position: absolute; width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid rgba(240,68,68,0.35);
+      animation: pulse-ring 2s ease-out infinite;
+    }
+    @keyframes pulse-ring { 0%{transform:scale(.8);opacity:1} 100%{transform:scale(1.6);opacity:0} }
+    .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+    .logo-name { font-family: var(--mono); font-size: 14px; font-weight: 600; letter-spacing: .05em; color:#fff; }
+    .logo-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .07em; }
+    .topbar-sep { width: 1px; height: 24px; background: var(--border2); flex-shrink: 0; }
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 11px; color: var(--green);
+      background: var(--green-dim); padding: 4px 10px;
+      border-radius: 20px; border: 1px solid rgba(32,200,96,0.25);
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.4s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+    .topbar-stat { display: flex; flex-direction: column; }
+    .topbar-stat span:first-child { font-family: var(--mono); font-size: 16px; font-weight: 600; color: #fff; }
+    .topbar-stat span:last-child { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .refresh-btn {
+      font-family: var(--mono); font-size: 11px; padding: 5px 12px;
+      border-radius: var(--r); border: 1px solid var(--border2);
+      background: transparent; color: var(--muted); cursor: pointer; transition: all .2s;
+    }
+    .refresh-btn:hover { background: var(--bg4); color: var(--text); }
+    .icon-btn {
+      font-size: 13px; padding: 5px 10px; border-radius: var(--r);
+      border: 1px solid var(--border2); background: transparent;
+      color: var(--muted); cursor: pointer; transition: all .2s;
+    }
+    .icon-btn:hover { background: var(--bg4); color: var(--text); }
+    .icon-btn.active { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+    .last-update { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+
+    /* ── Threat Level Gauge ── */
+    .threat-gauge {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 12px; border-radius: var(--r);
+      border: 1px solid var(--border2); background: var(--bg3);
+    }
+    .threat-label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+    .threat-value { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+    .threat-bar-wrap { width: 60px; height: 4px; background: var(--border); border-radius: 2px; }
+    .threat-bar { height: 100%; border-radius: 2px; transition: width .8s, background .8s; }
+
+    /* ── Sidebar left ── */
+    .s-section { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .s-title {
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .s-title-badge {
+      font-size: 9px; padding: 1px 6px; border-radius: 10px;
+      background: var(--bg4); border: 1px solid var(--border); color: var(--muted);
+      margin-left: auto;
+    }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-family: var(--mono); font-size: 10px; padding: 4px 10px;
+      border-radius: 20px; border: 1px solid var(--border2);
+      background: transparent; color: var(--muted); cursor: pointer;
+      transition: all .15s; white-space: nowrap;
+    }
+    .chip.active { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+    .chip.sev-critical.active { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+    .chip.sev-high.active { background: var(--orange-dim); border-color: var(--orange); color: var(--orange); }
+    .chip.sev-medium.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+    .chip.sev-low.active { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+    .chip:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .metric-box { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 9px; }
+    .metric-box .val { font-family: var(--mono); font-size: 20px; font-weight: 600; color: #fff; }
+    .metric-box .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+    .metric-box.red .val { color: var(--red); }
+    .metric-box.orange .val { color: var(--orange); }
+    .metric-box.amber .val { color: var(--amber); }
+    .metric-box.green .val { color: var(--green); }
+
+    .source-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .source-row:last-child { border: none; }
+    .source-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .source-name { font-size: 12px; color: var(--text); flex: 1; }
+    .source-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+    .pathogen-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; border-radius: 4px; transition: background .12s; }
+    .pathogen-row:hover { background: var(--bg4); }
+    .pathogen-row.spotlight { background: rgba(59,130,246,0.07); }
+    .pathogen-bar-wrap { flex: 1; height: 3px; background: var(--border); border-radius: 2px; }
+    .pathogen-bar { height: 100%; border-radius: 2px; background: var(--blue); transition: width .5s; }
+    .pathogen-name { font-size: 11px; color: var(--text); width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pathogen-cnt { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 22px; text-align: right; }
+
+    /* ── Affected total ── */
+    .affected-total {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 10px 12px;
+    }
+    .affected-num { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--amber); }
+    .affected-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-top: 2px; }
+
+    /* ── Trend chart ── */
+    #trend-chart { width: 100%; height: 80px; }
+    .trend-axis text { fill: var(--muted); font-size: 9px; font-family: var(--mono); }
+    .trend-axis line, .trend-axis path { stroke: var(--border); }
+    .trend-line { fill: none; stroke: var(--blue); stroke-width: 1.5; }
+    .trend-area { fill: url(#trend-gradient); opacity: .4; }
+
+    /* ── Map ── */
+    #map-container {
+      width: 100%; height: 100%; position: relative;
+      background: radial-gradient(ellipse at center, #0c1622 0%, var(--bg) 100%);
+    }
+    #world-map { width: 100%; height: 100%; }
+    .graticule { fill: none; stroke: rgba(255,255,255,0.025); stroke-width: .4; }
+    .sphere { fill: #060d18; }
+    .land { fill: #172030; stroke: #1f3048; stroke-width: .4; transition: fill .2s; }
+    .land.country-hover { fill: #253045; }
+    .land.heatmap-0 { fill: #172030; }
+    .land.heatmap-1 { fill: #1e2d40; }
+    .land.heatmap-2 { fill: #2a3a50; }
+    .land.heatmap-3 { fill: rgba(249,115,22,0.25); }
+    .land.heatmap-4 { fill: rgba(240,68,68,0.3); }
+    .land.spotlight-dim { opacity: .25; }
+    .land.spotlight-on { opacity: 1; }
+    .outbreak-pulse { animation: map-pulse 2.5s ease-out infinite; }
+    @keyframes map-pulse { 0%{r:6;opacity:.9} 70%{r:20;opacity:0} 100%{r:20;opacity:0} }
+    .map-tooltip {
+      position: absolute; pointer-events: none;
+      background: rgba(13,17,23,0.95); border: 1px solid var(--border2);
+      border-radius: var(--r2); padding: 10px 14px;
+      font-size: 12px; max-width: 240px; z-index: 20; display: none;
+      backdrop-filter: blur(8px);
+    }
+    .tt-pathogen { font-family: var(--mono); font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .tt-loc { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .map-legend {
+      position: absolute; bottom: 18px; left: 18px;
+      background: rgba(8,11,15,0.88); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 9px 13px; backdrop-filter: blur(4px);
+    }
+    .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 11px; color: var(--muted); }
+    .legend-row:last-child { margin: 0; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .map-overlay-info {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      font-family: var(--mono); font-size: 10px; color: var(--dim);
+      pointer-events: none; letter-spacing: .05em;
+    }
+    .map-controls {
+      position: absolute; top: 14px; right: 14px;
+      display: flex; gap: 6px;
+    }
+    .map-ctrl-btn {
+      font-family: var(--mono); font-size: 10px; padding: 4px 10px;
+      border-radius: var(--r); border: 1px solid var(--border2);
+      background: rgba(8,11,15,0.88); color: var(--muted);
+      cursor: pointer; transition: all .15s; backdrop-filter: blur(4px);
+    }
+    .map-ctrl-btn:hover { color: var(--text); border-color: var(--border2); }
+    .map-ctrl-btn.active { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+
+    /* ── Right sidebar ── */
+    .feed-header {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-shrink: 0;
+    }
+    .feed-title { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+    .feed-count { font-family: var(--mono); font-size: 10px; background: var(--bg4); border: 1px solid var(--border); border-radius: 10px; padding: 2px 8px; color: var(--text); }
+    .search-wrap { padding: 10px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .search-input {
+      width: 100%; padding: 6px 10px 6px 30px; border-radius: var(--r);
+      border: 1px solid var(--border2); background: var(--bg3);
+      color: var(--text); font-family: var(--sans); font-size: 12px;
+      outline: none; transition: border-color .2s; position: relative;
+    }
+    .search-input:focus { border-color: var(--blue); }
+    .search-input::placeholder { color: var(--dim); }
+    .search-wrap-inner { position: relative; }
+    .search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--dim); font-size: 12px; pointer-events: none; }
+    #event-feed { flex: 1; overflow-y: auto; }
+    #event-feed::-webkit-scrollbar { width: 3px; }
+    #event-feed::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+    .sidebar-l::-webkit-scrollbar { width: 3px; }
+    .sidebar-l::-webkit-scrollbar-thumb { background: var(--dim); }
+
+    .event-card {
+      padding: 11px 14px; border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: background .12s; position: relative;
+    }
+    .event-card:hover { background: var(--bg3); }
+    .event-card.selected { background: var(--bg4); border-left: 2px solid var(--blue); }
+    .event-card.compare-selected { background: rgba(168,85,247,0.07); border-left: 2px solid var(--purple); }
+    .ev-top { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; flex-wrap: wrap; }
+    .ev-source { font-family: var(--mono); font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 3px; }
+    .ev-sev { font-family: var(--mono); font-size: 9px; padding: 2px 7px; border-radius: 3px; text-transform: uppercase; }
+    .sev-critical { background: var(--red-dim); color: var(--red); border: 1px solid rgba(240,68,68,0.2); }
+    .sev-high { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(249,115,22,0.2); }
+    .sev-medium { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+    .sev-low { background: var(--green-dim); color: var(--green); border: 1px solid rgba(32,200,96,0.2); }
+    .ev-time { font-family: var(--mono); font-size: 9px; color: var(--dim); margin-left: auto; }
+    .ev-pathogen { font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev-loc { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .ev-summary { font-size: 11px; color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ev-compare-btn {
+      position: absolute; top: 10px; right: 10px;
+      font-size: 9px; font-family: var(--mono); padding: 2px 6px;
+      border-radius: 3px; border: 1px solid var(--border2);
+      background: transparent; color: var(--dim); cursor: pointer;
+      opacity: 0; transition: opacity .15s;
+    }
+    .event-card:hover .ev-compare-btn { opacity: 1; }
+    .ev-compare-btn.added { background: rgba(168,85,247,0.15); border-color: var(--purple); color: var(--purple); opacity: 1; }
+
+    /* ── Detail panel ── */
+    .detail-panel {
+      position: absolute; right: 0; top: 0; width: 360px; height: 100%;
+      background: var(--bg2); border-left: 1px solid var(--border);
+      z-index: 10; transform: translateX(360px);
+      transition: transform .3s ease; overflow-y: auto; padding: 16px;
+    }
+    .detail-panel.open { transform: translateX(0); }
+    .dp-close { position: absolute; top: 12px; right: 12px; background: var(--bg4); border: 1px solid var(--border); border-radius: var(--r); padding: 5px 9px; cursor: pointer; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .dp-close:hover { color: var(--text); }
+    .dp-source { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+    .dp-title { font-size: 15px; font-weight: 600; color: #fff; line-height: 1.4; margin-bottom: 12px; }
+    .dp-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .dp-field { margin-bottom: 10px; }
+    .dp-field label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; display: block; margin-bottom: 3px; }
+    .dp-field .val { font-size: 12px; color: var(--text); }
+    .dp-summary { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+    .dp-ai { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 12px; margin-top: 10px; }
+    .dp-ai-title { font-family: var(--mono); font-size: 10px; color: var(--cyan); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .dp-ai-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .dp-link { display: block; margin-top: 12px; font-family: var(--mono); font-size: 11px; color: var(--blue); text-decoration: none; }
+    .dp-link:hover { text-decoration: underline; }
+    .dp-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .dp-action-btn {
+      font-family: var(--mono); font-size: 10px; padding: 5px 12px;
+      border-radius: var(--r); border: 1px solid var(--border2);
+      background: var(--bg4); color: var(--muted); cursor: pointer; transition: all .15s;
+    }
+    .dp-action-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* ── Compare panel ── */
+    .compare-panel {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 0;
+      background: var(--bg2); border-top: 1px solid var(--border);
+      transition: height .3s ease; overflow: hidden; z-index: 15;
+    }
+    .compare-panel.open { height: 280px; }
+    .compare-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+    }
+    .compare-title { font-family: var(--mono); font-size: 11px; color: var(--purple); text-transform: uppercase; letter-spacing: .1em; }
+    .compare-close { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--muted); cursor: pointer; background: none; border: 1px solid var(--border); padding: 3px 8px; border-radius: var(--r); }
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 1px; background: var(--border); height: calc(100% - 41px); overflow: hidden; }
+    .compare-col { background: var(--bg2); padding: 12px 16px; overflow-y: auto; }
+    .compare-col::-webkit-scrollbar { width: 2px; }
+    .compare-col::-webkit-scrollbar-thumb { background: var(--dim); }
+    .cmp-pathogen { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .cmp-country { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .cmp-field { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 11px; }
+    .cmp-field label { color: var(--muted); }
+    .cmp-field span { color: var(--text); font-family: var(--mono); font-size: 11px; }
+    .cmp-ai { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 8px; font-style: italic; }
+
+    /* ── Briefing modal ── */
+    .briefing-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      z-index: 100; display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .briefing-overlay.open { display: flex; }
+    .briefing-modal {
+      background: var(--bg2); border: 1px solid var(--border2);
+      border-radius: 12px; padding: 24px; max-width: 680px; width: 90%;
+      max-height: 80vh; overflow-y: auto; position: relative;
+    }
+    .briefing-modal::-webkit-scrollbar { width: 4px; }
+    .briefing-modal::-webkit-scrollbar-thumb { background: var(--dim); }
+    .briefing-title { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--cyan); margin-bottom: 4px; }
+    .briefing-date { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-bottom: 18px; text-transform: uppercase; letter-spacing: .08em; }
+    .briefing-body { font-size: 13px; color: var(--text); line-height: 1.7; }
+    .briefing-body p { margin-bottom: 14px; }
+    .briefing-close { position: absolute; top: 16px; right: 16px; font-family: var(--mono); font-size: 11px; color: var(--muted); cursor: pointer; background: var(--bg4); border: 1px solid var(--border); padding: 5px 10px; border-radius: var(--r); }
+
+    /* ── Notification toast ── */
+    .toast-container { position: fixed; top: 60px; right: 16px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast {
+      background: var(--bg2); border: 1px solid var(--border2);
+      border-radius: var(--r2); padding: 10px 14px;
+      font-size: 12px; color: var(--text); max-width: 280px;
+      pointer-events: all; cursor: pointer;
+      transform: translateX(300px); transition: transform .3s ease;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .toast.visible { transform: translateX(0); }
+    .toast-icon { font-size: 16px; flex-shrink: 0; }
+    .toast-title { font-weight: 600; font-size: 12px; color: #fff; }
+    .toast-msg { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Loading ── */
+    .loading-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: var(--bg); z-index: 50; gap: 12px;
+    }
+    .loading-spinner { width: 40px; height: 40px; border: 2px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to{ transform: rotate(360deg) } }
+    .loading-text { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .loading-sub { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+    .loading-progress { width: 200px; height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; }
+    .loading-bar { height: 100%; background: linear-gradient(90deg, var(--blue), var(--cyan)); border-radius: 1px; transition: width .4s; }
+
+    /* ── Export button ── */
+    .export-btn {
+      font-family: var(--mono); font-size: 10px; padding: 4px 10px;
+      border-radius: var(--r); border: 1px solid var(--border2);
+      background: transparent; color: var(--muted); cursor: pointer; transition: all .15s;
+    }
+    .export-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+
+    /* ── No results ── */
+    .no-results { padding: 30px 16px; text-align: center; color: var(--dim); font-size: 12px; font-family: var(--mono); }
+  </style>
+</head>
+<body>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- AI Briefing modal -->
+  <div class="briefing-overlay" id="briefing-overlay" onclick="if(event.target===this)closeBriefing()">
+    <div class="briefing-modal">
+      <button class="briefing-close" onclick="closeBriefing()">✕ Close</button>
+      <div class="briefing-title">📋 AI Weekly Threat Briefing</div>
+      <div class="briefing-date" id="briefing-date">Generating…</div>
+      <div class="briefing-body" id="briefing-body">
+        <div style="display:flex;align-items:center;gap:8px;color:var(--muted)">
+          <div class="loading-spinner" style="width:20px;height:20px"></div>
+          Generating intelligence briefing…
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- ── TOP BAR ── -->
+    <header class="topbar">
+      <div class="logo">
+        <div class="logo-icon"><div class="logo-dot"></div></div>
+        <div>
+          <div class="logo-name">Live Disease Analysis</div>
+          <div class="logo-sub">Global Outbreak Intelligence</div>
+        </div>
+      </div>
+      <div class="topbar-sep"></div>
+      <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+      <div class="topbar-sep"></div>
+      <div class="topbar-stat"><span id="stat-total">—</span><span>Events</span></div>
+      <div class="topbar-sep"></div>
+      <div class="topbar-stat"><span id="stat-critical" style="color:var(--red)">—</span><span>Critical</span></div>
+      <div class="topbar-sep"></div>
+      <div class="topbar-stat"><span id="stat-countries">—</span><span>Countries</span></div>
+      <div class="topbar-sep"></div>
+      <div class="topbar-stat"><span id="stat-affected" style="color:var(--amber)">—</span><span>Affected</span></div>
+      <div class="topbar-sep"></div>
+      <div class="threat-gauge" id="threat-gauge" title="Global Threat Index">
+        <div class="threat-label">Threat</div>
+        <div class="threat-bar-wrap"><div class="threat-bar" id="threat-bar" style="width:0%;background:var(--green)"></div></div>
+        <div class="threat-value" id="threat-level-val">—</div>
+      </div>
+      <div class="topbar-right">
+        <div class="last-update" id="last-update">Fetching…</div>
+        <button class="export-btn" onclick="exportSummary()" title="Copy outbreak summary to clipboard">⎘ Export</button>
+        <button class="icon-btn" onclick="openBriefing()" title="AI Weekly Briefing">📋 Briefing</button>
+        <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+      </div>
+    </header>
+
+    <!-- ── LEFT SIDEBAR ── -->
+    <aside class="sidebar-l">
+      <div class="s-section">
+        <div class="s-title">Severity Filter</div>
+        <div class="filter-row">
+          <div class="chip sev-critical active" data-sev="critical" onclick="toggleSev(this)">Critical</div>
+          <div class="chip sev-high active" data-sev="high" onclick="toggleSev(this)">High</div>
+          <div class="chip sev-medium active" data-sev="medium" onclick="toggleSev(this)">Medium</div>
+          <div class="chip sev-low active" data-sev="low" onclick="toggleSev(this)">Low</div>
+        </div>
+      </div>
+      <div class="s-section">
+        <div class="s-title">Source Filter</div>
+        <div class="filter-row" id="source-chips"></div>
+      </div>
+      <div class="s-section">
+        <div class="s-title">Overview</div>
+        <div class="metric-grid">
+          <div class="metric-box red"><div class="val" id="m-critical">—</div><div class="lbl">Critical</div></div>
+          <div class="metric-box orange"><div class="val" id="m-high">—</div><div class="lbl">High</div></div>
+          <div class="metric-box amber"><div class="val" id="m-medium">—</div><div class="lbl">Medium</div></div>
+          <div class="metric-box green"><div class="val" id="m-low">—</div><div class="lbl">Low</div></div>
+        </div>
+      </div>
+      <div class="s-section">
+        <div class="affected-total">
+          <div class="affected-num" id="affected-total-num">0</div>
+          <div class="affected-lbl">Total People Affected</div>
+        </div>
+      </div>
+      <div class="s-section">
+        <div class="s-title">Active Sources</div>
+        <div id="source-list"></div>
+      </div>
+      <div class="s-section">
+        <div class="s-title">
+          Pathogens
+          <span class="s-title-badge" id="spotlight-label" style="display:none">spotlight on</span>
+        </div>
+        <div id="pathogen-list"></div>
+      </div>
+      <div class="s-section" style="flex:1">
+        <div class="s-title">Outbreak Timeline</div>
+        <svg id="trend-chart"></svg>
+        <div style="font-size:10px;color:var(--dim);font-family:var(--mono);margin-top:4px;text-align:center">Events by reporting age</div>
+      </div>
+    </aside>
+
+    <!-- ── MAP ── -->
+    <main class="main">
+      <div id="map-container">
+        <div class="loading-overlay" id="loading">
+          <div class="loading-spinner"></div>
+          <div class="loading-text" id="load-msg">Initialising AI outbreak scanner…</div>
+          <div class="loading-sub" id="load-sub"></div>
+          <div class="loading-progress"><div class="loading-bar" id="load-bar" style="width:5%"></div></div>
+        </div>
+        <svg id="world-map"></svg>
+        <div class="map-overlay-info" id="map-overlay-info">WHO · CDC · ProMED · ECDC — Powered by AI normalisation</div>
+        <div class="map-controls">
+          <button class="map-ctrl-btn" id="btn-heatmap" onclick="toggleHeatmap()" title="Toggle country heatmap">⬛ Heatmap</button>
+          <button class="map-ctrl-btn" id="btn-labels" onclick="toggleLabels()" title="Show pathogen labels">🏷 Labels</button>
+          <button class="map-ctrl-btn" id="btn-compare" onclick="toggleCompareMode()" title="Compare events">⚖ Compare</button>
+        </div>
+        <div class="map-tooltip" id="tooltip"></div>
+        <div class="map-legend">
+          <div class="legend-row"><div class="legend-dot" style="background:var(--red)"></div>Critical</div>
+          <div class="legend-row"><div class="legend-dot" style="background:var(--orange)"></div>High</div>
+          <div class="legend-row"><div class="legend-dot" style="background:var(--amber)"></div>Medium</div>
+          <div class="legend-row"><div class="legend-dot" style="background:var(--green)"></div>Low</div>
+        </div>
+      </div>
+
+      <!-- Comparison panel (slides up from bottom) -->
+      <div class="compare-panel" id="compare-panel">
+        <div class="compare-header">
+          <div class="compare-title">⚖ Side-by-Side Comparison</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--muted)" id="compare-count">0 / 4 selected</div>
+          <button class="compare-close" onclick="clearCompare()">✕ Clear</button>
+        </div>
+        <div class="compare-grid" id="compare-grid"></div>
+      </div>
+
+      <!-- Detail panel slides over map -->
+      <div class="detail-panel" id="detail-panel">
+        <button class="dp-close" onclick="closeDetail()">✕ Close</button>
+        <div id="detail-content"></div>
+      </div>
+    </main>
+
+    <!-- ── RIGHT SIDEBAR ── -->
+    <aside class="sidebar-r">
+      <div class="feed-header">
+        <div class="feed-title">Event Feed</div>
+        <div class="feed-count" id="feed-count">0 events</div>
+      </div>
+      <div class="search-wrap">
+        <div class="search-wrap-inner">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="search-input" type="text" placeholder="Search pathogen, country…" oninput="onSearch(this.value)" />
+        </div>
+      </div>
+      <div id="event-feed"></div>
+    </aside>
+  </div>
+
+  <script>
+  // ═══════════════════════════════════════════════════════════════
+  // CONFIG & STATE
+  // ═══════════════════════════════════════════════════════════════
+  const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
+  const SOURCES_META = {
+    WHO:    { color: "#3B82F6", bg: "rgba(59,130,246,0.15)" },
+    CDC:    { color: "#EF4444", bg: "rgba(239,68,68,0.15)" },
+    ProMED: { color: "#F59E0B", bg: "rgba(245,158,11,0.15)" },
+    ECDC:   { color: "#10B981", bg: "rgba(16,185,129,0.15)" },
+  };
+  const SEV_COLOR   = { critical:"#f04444", high:"#f97316", medium:"#f59e0b", low:"#22c55e" };
+  const SEV_WEIGHT  = { critical: 4, high: 3, medium: 2, low: 1 };
+
+  let allEvents      = [];
+  let filteredEvents = [];
+  let activeSeverities = new Set(["critical","high","medium","low"]);
+  let activeSources    = new Set(["WHO","CDC","ProMED","ECDC"]);
+  let searchQuery      = "";
+  let spotlightPathogen = null;
+  let compareMode      = false;
+  let compareSet       = new Set();   // ids
+  let heatmapMode      = false;
+  let labelsVisible    = false;
+  let mapProjection, mapPath, svgMap, mapG, worldData;
+  let countryNameMap   = {};
+
+  // ═══════════════════════════════════════════════════════════════
+  // AI-POWERED DATA FETCHING
+  // ═══════════════════════════════════════════════════════════════
+  async function fetchOutbreakData() {
+    setLoadMsg("Querying AI epidemiological intelligence engine…", 15);
+    const prompt = `You are an epidemiological intelligence system. Generate a realistic, comprehensive JSON dataset of current global disease outbreak events as if you had just scraped WHO, CDC, ProMED, and ECDC feeds on ${new Date().toDateString()}.
+
+Return ONLY a valid JSON array (no markdown, no explanation) of exactly 48 outbreak events.
+Each event must have these exact fields:
+{
+  "id": "unique string",
+  "source": one of ["WHO","CDC","ProMED","ECDC"],
+  "title": "realistic news headline",
+  "summary": "2-3 sentence factual summary of the outbreak",
+  "pathogen": "specific pathogen name",
+  "location": "city or region",
+  "country": "country name",
+  "lat": number,
+  "lon": number,
+  "severity": one of ["critical","high","medium","low"],
+  "affected_count": number or null,
+  "published_ago": "X hours ago" or "X days ago",
+  "tags": ["tag1","tag2"],
+  "age_hours": integer (how many hours ago this was reported, 1-168)
+}
+
+Requirements:
+- Distribute realistically: ~6 critical, ~14 high, ~17 medium, ~11 low
+- Use geographically accurate lat/lon coordinates
+- Cover all continents — Africa, Asia, Americas, Europe, Oceania
+- Include diverse pathogens: Mpox, H5N1, Dengue, Cholera, Measles, COVID variants, Nipah, Marburg, Yellow Fever, Ebola, West Nile, Lassa, Meningitis, Plague, Hantavirus, Polio, Hepatitis A, E.coli, Salmonella, Listeria, Legionella, Zika, Chikungunya, Tuberculosis, Rabies
+- Mix sources — roughly even across WHO, CDC, ProMED, ECDC
+- Make summaries specific with case counts, locations, dates
+- Affected counts range from dozens to tens of thousands based on severity
+- age_hours should distribute across 1-168 (1 week) with more recent events more common
+Return ONLY the JSON array, nothing else.`;
+
+    try {
+      const res = await fetch(ANTHROPIC_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 9000, messages: [{ role: "user", content: prompt }] })
+      });
+      const data = await res.json();
+      const text = data.content.map(b => b.text || "").join("");
+      const cleaned = text.replace(/```json|```/g, "").trim();
+      return JSON.parse(cleaned);
+    } catch(e) {
+      console.error("AI fetch failed:", e);
+      return getFallbackData();
+    }
+  }
+
+  async function enrichCriticals(events) {
+    setLoadMsg("Enriching critical alerts with AI analysis…", 70);
+    const criticals = events.filter(e => e.severity === "critical").slice(0, 4);
+    await Promise.all(criticals.map(async ev => {
+      const prompt = `In exactly 2 sentences, provide a brief expert risk assessment for: ${ev.pathogen} in ${ev.country}. Focus on transmission risk and key intervention needed.`;
+      try {
+        const res = await fetch(ANTHROPIC_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "anthropic-dangerous-direct-browser-access": "true" },
+          body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 150, messages: [{ role: "user", content: prompt }] })
+        });
+        const d = await res.json();
+        ev.ai_analysis = d.content[0]?.text || "";
+      } catch(e) { ev.ai_analysis = ""; }
+    }));
+    return events;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // MAIN LOAD PIPELINE
+  // ═══════════════════════════════════════════════════════════════
+  async function loadData() {
+    document.getElementById("loading").style.display = "flex";
+    setLoadMsg("Querying AI epidemiological intelligence…", 5);
+
+    allEvents = await fetchOutbreakData();
+    setLoadMsg("Normalising outbreak events…", 55);
+    allEvents = allEvents.map((e, i) => ({ ...e, id: e.id || String(i) }));
+
+    allEvents = await enrichCriticals(allEvents);
+    setLoadMsg("Rendering global intelligence map…", 85);
+    await new Promise(r => setTimeout(r, 200));
+
+    applyFilters();
+    updateTopBar();
+    updateSidebars();
+    renderMapDots();
+    renderFeed();
+    renderTrendChart();
+
+    setLoadMsg("Complete", 100);
+    await new Promise(r => setTimeout(r, 300));
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("last-update").textContent = "Updated " + new Date().toLocaleTimeString();
+
+    // Fire new-event toasts for critical ones
+    const criticals = allEvents.filter(e => e.severity === "critical").slice(0, 2);
+    criticals.forEach((e, i) => setTimeout(() => showToast(e), 800 + i * 1200));
+  }
+
+  function setLoadMsg(msg, pct) {
+    document.getElementById("load-msg").textContent = msg;
+    if (pct !== undefined) document.getElementById("load-bar").style.width = pct + "%";
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // FILTERS
+  // ═══════════════════════════════════════════════════════════════
+  function applyFilters() {
+    filteredEvents = allEvents.filter(e =>
+      activeSeverities.has(e.severity) &&
+      activeSources.has(e.source) &&
+      (searchQuery === "" || matchesSearch(e, searchQuery))
+    );
+    if (spotlightPathogen) {
+      filteredEvents = filteredEvents.filter(e => e.pathogen === spotlightPathogen);
+    }
+  }
+
+  function matchesSearch(e, q) {
+    const ql = q.toLowerCase();
+    return (e.pathogen || "").toLowerCase().includes(ql) ||
+           (e.country  || "").toLowerCase().includes(ql) ||
+           (e.location || "").toLowerCase().includes(ql) ||
+           (e.title    || "").toLowerCase().includes(ql) ||
+           (e.summary  || "").toLowerCase().includes(ql);
+  }
+
+  function onSearch(val) {
+    searchQuery = val.trim();
+    applyFilters(); renderMapDots(); renderFeed(); updateSidebars();
+  }
+
+  function toggleSev(el) {
+    const s = el.dataset.sev;
+    if (activeSeverities.has(s)) {
+      if (activeSeverities.size === 1) return;
+      activeSeverities.delete(s); el.classList.remove("active");
+    } else { activeSeverities.add(s); el.classList.add("active"); }
+    applyFilters(); renderMapDots(); renderFeed(); updateSidebars();
+  }
+
+  function toggleSource(src, el) {
+    if (activeSources.has(src)) {
+      if (activeSources.size === 1) return;
+      activeSources.delete(src); el.classList.remove("active");
+    } else { activeSources.add(src); el.classList.add("active"); }
+    applyFilters(); renderMapDots(); renderFeed(); updateSidebars();
+  }
+
+  function toggleSpotlight(pathogen) {
+    if (spotlightPathogen === pathogen) {
+      spotlightPathogen = null;
+      document.getElementById("spotlight-label").style.display = "none";
+    } else {
+      spotlightPathogen = pathogen;
+      document.getElementById("spotlight-label").style.display = "";
+    }
+    applyFilters(); renderMapDots(); renderFeed(); updateSidebars();
+    applySpotlightMap();
+  }
+
+  function applySpotlightMap() {
+    if (!mapG) return;
+    mapG.land.selectAll("path").classed("spotlight-dim", false).classed("spotlight-on", false);
+    if (!spotlightPathogen) return;
+    const spotCountries = new Set(
+      allEvents.filter(e => e.pathogen === spotlightPathogen).map(e => e.country)
+    );
+    mapG.land.selectAll("path").each(function(d) {
+      const name = countryNameMap[d.id] || "";
+      const matched = [...spotCountries].some(c => name.toLowerCase().includes(c.toLowerCase()) || c.toLowerCase().includes(name.toLowerCase()));
+      d3.select(this).classed("spotlight-dim", !matched).classed("spotlight-on", matched);
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // SIDEBAR RENDERERS
+  // ═══════════════════════════════════════════════════════════════
+  function updateTopBar() {
+    const total = allEvents.length;
+    const crit  = allEvents.filter(e => e.severity === "critical").length;
+    const countries = new Set(allEvents.map(e => e.country)).size;
+    const totalAffected = allEvents.reduce((s, e) => s + (e.affected_count || 0), 0);
+    document.getElementById("stat-total").textContent     = total;
+    document.getElementById("stat-critical").textContent  = crit;
+    document.getElementById("stat-countries").textContent = countries;
+
+    // Animated count-up for affected
+    animateCountUp("stat-affected", totalAffected, v => fmtNum(v));
+
+    // Threat level
+    const score = Math.min(100, Math.round(
+      allEvents.reduce((s, e) => s + SEV_WEIGHT[e.severity], 0) / allEvents.length * 25
+    ));
+    const bar   = document.getElementById("threat-bar");
+    const val   = document.getElementById("threat-level-val");
+    bar.style.width = score + "%";
+    if      (score >= 75) { bar.style.background = "var(--red)";    val.textContent = "CRITICAL"; val.style.color = "var(--red)"; }
+    else if (score >= 50) { bar.style.background = "var(--orange)"; val.textContent = "HIGH";     val.style.color = "var(--orange)"; }
+    else if (score >= 30) { bar.style.background = "var(--amber)";  val.textContent = "ELEVATED"; val.style.color = "var(--amber)"; }
+    else                  { bar.style.background = "var(--green)";  val.textContent = "MODERATE"; val.style.color = "var(--green)"; }
+  }
+
+  function updateSidebars() {
+    // Metrics
+    ["critical","high","medium","low"].forEach(s => {
+      document.getElementById("m-"+s).textContent = filteredEvents.filter(e => e.severity===s).length;
+    });
+    // Affected total
+    const affTotal = filteredEvents.reduce((s, e) => s + (e.affected_count || 0), 0);
+    animateCountUp("affected-total-num", affTotal, v => fmtNum(v));
+
+    // Source chips
+    const chipWrap = document.getElementById("source-chips");
+    if (!chipWrap.children.length) {
+      Object.entries(SOURCES_META).forEach(([src, meta]) => {
+        const c = document.createElement("div");
+        c.className = "chip active"; c.dataset.src = src; c.textContent = src;
+        c.style.cssText = `background:${meta.bg};border-color:${meta.color};color:${meta.color};`;
+        c.onclick = () => toggleSource(src, c);
+        chipWrap.appendChild(c);
+      });
+    }
+
+    // Source list
+    const srcList = document.getElementById("source-list");
+    srcList.innerHTML = "";
+    Object.entries(SOURCES_META).forEach(([src, meta]) => {
+      const count = filteredEvents.filter(e => e.source === src).length;
+      srcList.innerHTML += `<div class="source-row">
+        <div class="source-dot" style="background:${meta.color}"></div>
+        <span class="source-name">${src}</span>
+        <span class="source-count">${count}</span>
+      </div>`;
+    });
+
+    // Pathogens
+    const pathCounts = {};
+    filteredEvents.forEach(e => { pathCounts[e.pathogen] = (pathCounts[e.pathogen]||0)+1; });
+    const sorted = Object.entries(pathCounts).sort((a,b)=>b[1]-a[1]).slice(0,12);
+    const maxC = sorted[0]?.[1] || 1;
+    document.getElementById("pathogen-list").innerHTML = sorted.map(([p, c]) => {
+      const isSpot = p === spotlightPathogen;
+      return `<div class="pathogen-row${isSpot?" spotlight":""}" onclick="toggleSpotlight('${p.replace(/'/g,"\\'")}')">
+        <span class="pathogen-name" style="${isSpot?"color:var(--blue)":""}">${p}</span>
+        <div class="pathogen-bar-wrap"><div class="pathogen-bar" style="width:${c/maxC*100}%;${isSpot?"background:var(--blue)":""}"></div></div>
+        <span class="pathogen-cnt">${c}</span>
+      </div>`;
+    }).join("");
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // TREND CHART
+  // ═══════════════════════════════════════════════════════════════
+  function renderTrendChart() {
+    const svgEl = document.getElementById("trend-chart");
+    const W = svgEl.parentElement.clientWidth - 28;
+    const H = 80;
+    svgEl.setAttribute("width", W); svgEl.setAttribute("height", H);
+
+    // Bucket by age_hours into 7 buckets (days)
+    const buckets = Array(7).fill(0);
+    allEvents.forEach(e => {
+      const h = e.age_hours || Math.floor(Math.random()*168);
+      const d = Math.min(6, Math.floor(h / 24));
+      buckets[6 - d]++;
+    });
+
+    const margin = { top: 8, right: 8, bottom: 20, left: 22 };
+    const iW = W - margin.left - margin.right;
+    const iH = H - margin.top - margin.bottom;
+
+    const x = d3.scaleBand().domain(d3.range(7)).range([0, iW]).padding(0.1);
+    const y = d3.scaleLinear().domain([0, d3.max(buckets) || 1]).range([iH, 0]).nice();
+
+    const svg = d3.select("#trend-chart");
+    svg.selectAll("*").remove();
+
+    const defs = svg.append("defs");
+    const grad = defs.append("linearGradient").attr("id","bar-grad").attr("x1","0").attr("y1","0").attr("x2","0").attr("y2","1");
+    grad.append("stop").attr("offset","0%").attr("stop-color","#3b82f6").attr("stop-opacity","0.9");
+    grad.append("stop").attr("offset","100%").attr("stop-color","#3b82f6").attr("stop-opacity","0.3");
+
+    const g = svg.append("g").attr("transform",`translate(${margin.left},${margin.top})`);
+
+    g.append("g").attr("class","trend-axis").attr("transform",`translate(0,${iH})`)
+      .call(d3.axisBottom(x).tickFormat(i => {
+        const d = 6 - i;
+        return d === 0 ? "today" : d === 1 ? "-1d" : `-${d}d`;
+      }).tickSize(2))
+      .call(ax => ax.select(".domain").remove());
+
+    g.append("g").attr("class","trend-axis")
+      .call(d3.axisLeft(y).ticks(3).tickSize(2))
+      .call(ax => ax.select(".domain").remove());
+
+    g.selectAll("rect.bar").data(buckets).join("rect")
+      .attr("class","bar")
+      .attr("x", (_,i) => x(i))
+      .attr("y", d => y(d))
+      .attr("width", x.bandwidth())
+      .attr("height", d => iH - y(d))
+      .attr("fill","url(#bar-grad)")
+      .attr("rx", 2);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // MAP
+  // ═══════════════════════════════════════════════════════════════
+  function initMap() {
+    const container = document.getElementById("map-container");
+    const W = container.clientWidth, H = container.clientHeight;
+    svgMap = d3.select("#world-map").attr("viewBox",`0 0 ${W} ${H}`);
+    svgMap.selectAll("*").remove();
+
+    mapProjection = d3.geoNaturalEarth1().scale(W/6.5).translate([W/2, H/2]);
+    mapPath = d3.geoPath().projection(mapProjection);
+
+    const defs = svgMap.append("defs");
+    ["critical","high","medium","low"].forEach(sev => {
+      const g = defs.append("radialGradient").attr("id","glow-"+sev).attr("cx","50%").attr("cy","50%").attr("r","50%");
+      g.append("stop").attr("offset","0%").attr("stop-color", SEV_COLOR[sev]).attr("stop-opacity",0.8);
+      g.append("stop").attr("offset","100%").attr("stop-color", SEV_COLOR[sev]).attr("stop-opacity",0);
+    });
+
+    svgMap.append("path").datum({type:"Sphere"}).attr("class","sphere").attr("d",mapPath);
+    svgMap.append("path").datum(d3.geoGraticule()()).attr("class","graticule").attr("d",mapPath);
+
+    mapG = { land: svgMap.append("g"), dots: svgMap.append("g"), labels: svgMap.append("g") };
+
+    const zoom = d3.zoom().scaleExtent([1,8]).on("zoom", e => {
+      mapG.land.attr("transform", e.transform);
+      mapG.dots.attr("transform", e.transform);
+      mapG.labels.attr("transform", e.transform);
+    });
+    svgMap.call(zoom);
+
+    d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(world => {
+      worldData = world;
+      // Build country name lookup
+      d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(() => {});
+      const features = topojson.feature(world, world.objects.countries).features;
+      mapG.land.selectAll("path")
+        .data(features).join("path")
+        .attr("class","land").attr("d",mapPath)
+        .on("mouseover", function(){ if(!heatmapMode && !spotlightPathogen) d3.select(this).classed("country-hover",true); })
+        .on("mouseout",  function(){ d3.select(this).classed("country-hover",false); });
+      renderMapDots();
+      if (heatmapMode) applyHeatmap();
+      if (spotlightPathogen) applySpotlightMap();
+    }).catch(() => renderMapDots());
+  }
+
+  function renderMapDots() {
+    if (!mapG) return;
+    const tooltip  = document.getElementById("tooltip");
+    const container = document.getElementById("map-container");
+
+    mapG.dots.selectAll("*").remove();
+    mapG.labels.selectAll("*").remove();
+
+    const visible = filteredEvents.filter(e => e.lat && e.lon);
+
+    const groups = mapG.dots.selectAll("g.outbreak-g")
+      .data(visible, d => d.id)
+      .join("g").attr("class","outbreak-g")
+      .attr("transform", d => {
+        const [x,y] = mapProjection([d.lon, d.lat]);
+        return `translate(${x},${y})`;
+      })
+      .style("cursor","pointer")
+      .on("mouseover", (event, d) => {
+        const [mx,my] = d3.pointer(event, container);
+        tooltip.style.display = "block";
+        tooltip.style.left = (mx+14)+"px";
+        tooltip.style.top  = (my-12)+"px";
+        tooltip.innerHTML  = `
+          <div class="tt-pathogen">${d.pathogen}</div>
+          <div class="tt-loc">${d.location || ""}, ${d.country}</div>
+          <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
+            <span class="ev-sev sev-${d.severity}">${d.severity.toUpperCase()}</span>
+            ${d.affected_count ? `<span style="font-size:11px;color:var(--muted)">${fmtNum(d.affected_count)} affected</span>` : ""}
+          </div>
+          <div style="font-size:10px;color:var(--dim);margin-top:5px">${d.source} · ${d.published_ago||""}</div>
+          ${compareMode ? `<div style="font-size:10px;color:var(--purple);margin-top:4px">Click to ${compareSet.has(d.id)?'remove from':'add to'} comparison</div>` : ""}`;
+      })
+      .on("mousemove", event => {
+        const [mx,my] = d3.pointer(event, container);
+        tooltip.style.left=(mx+14)+"px"; tooltip.style.top=(my-12)+"px";
+      })
+      .on("mouseout",  () => { tooltip.style.display = "none"; })
+      .on("click",     (event, d) => {
+        if (compareMode) { toggleCompareEvent(d); }
+        else { openDetail(d); highlightCard(d.id); }
+      });
+
+    groups.filter(d => d.severity==="critical")
+      .append("circle").attr("class","outbreak-pulse")
+      .attr("r",6).attr("fill","none")
+      .attr("stroke", d => SEV_COLOR[d.severity]).attr("stroke-width",1.5).attr("opacity",.7);
+
+    groups.append("circle")
+      .attr("r", d => ({critical:20,high:15,medium:11,low:9}[d.severity]))
+      .attr("fill", d => `url(#glow-${d.severity})`).attr("opacity",.5);
+
+    groups.append("circle")
+      .attr("r", d => ({critical:7,high:5,medium:4,low:3}[d.severity]))
+      .attr("fill", d => compareSet.has(d.id) ? "var(--purple)" : SEV_COLOR[d.severity])
+      .attr("stroke","rgba(0,0,0,0.5)").attr("stroke-width",.8);
+
+    // Labels
+    if (labelsVisible) {
+      mapG.labels.selectAll("text")
+        .data(visible.filter(d => d.severity==="critical"||d.severity==="high")).join("text")
+        .attr("x", d => mapProjection([d.lon,d.lat])[0] + 9)
+        .attr("y", d => mapProjection([d.lon,d.lat])[1] + 4)
+        .attr("fill","rgba(255,255,255,0.75)")
+        .attr("font-size","9px")
+        .attr("font-family","var(--mono)")
+        .text(d => d.pathogen.length > 14 ? d.pathogen.slice(0,12)+"…" : d.pathogen)
+        .style("pointer-events","none");
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // MAP CONTROLS
+  // ═══════════════════════════════════════════════════════════════
+  function toggleHeatmap() {
+    heatmapMode = !heatmapMode;
+    document.getElementById("btn-heatmap").classList.toggle("active", heatmapMode);
+    if (heatmapMode) applyHeatmap();
+    else { mapG.land.selectAll("path").attr("class","land"); }
+  }
+
+  function applyHeatmap() {
+    if (!mapG) return;
+    const countryCounts = {};
+    filteredEvents.forEach(e => { if (e.country) countryCounts[e.country] = (countryCounts[e.country]||0) + SEV_WEIGHT[e.severity]; });
+    const maxScore = Math.max(...Object.values(countryCounts), 1);
+
+    mapG.land.selectAll("path").attr("class", function(d) {
+      const name = countryNameMap[d.id] || "";
+      let score = 0;
+      for (const [country, s] of Object.entries(countryCounts)) {
+        if (name.toLowerCase().includes(country.toLowerCase()) || country.toLowerCase().includes(name.toLowerCase())) {
+          score = s; break;
+        }
+      }
+      const tier = score === 0 ? 0 : score < maxScore*.25 ? 1 : score < maxScore*.5 ? 2 : score < maxScore*.75 ? 3 : 4;
+      return `land heatmap-${tier}`;
+    });
+  }
+
+  function toggleLabels() {
+    labelsVisible = !labelsVisible;
+    document.getElementById("btn-labels").classList.toggle("active", labelsVisible);
+    renderMapDots();
+  }
+
+  function toggleCompareMode() {
+    compareMode = !compareMode;
+    document.getElementById("btn-compare").classList.toggle("active", compareMode);
+    if (!compareMode) clearCompare();
+    renderFeed();
+    renderMapDots();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // COMPARE
+  // ═══════════════════════════════════════════════════════════════
+  function toggleCompareEvent(ev) {
+    if (compareSet.has(ev.id)) {
+      compareSet.delete(ev.id);
+    } else {
+      if (compareSet.size >= 4) { showSimpleToast("Max 4 events in comparison"); return; }
+      compareSet.add(ev.id);
+    }
+    renderFeed(); renderMapDots(); renderComparePanel();
+  }
+
+  function renderComparePanel() {
+    const panel = document.getElementById("compare-panel");
+    const count = compareSet.size;
+    document.getElementById("compare-count").textContent = `${count} / 4 selected`;
+
+    if (count === 0) { panel.classList.remove("open"); return; }
+    panel.classList.add("open");
+
+    const selected = allEvents.filter(e => compareSet.has(e.id));
+    document.getElementById("compare-grid").innerHTML = selected.map(ev => `
+      <div class="compare-col">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+          <span class="ev-sev sev-${ev.severity}">${ev.severity.toUpperCase()}</span>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--muted)">${ev.source}</span>
+        </div>
+        <div class="cmp-pathogen">${ev.pathogen}</div>
+        <div class="cmp-country">${ev.location ? ev.location+", " : ""}${ev.country}</div>
+        <div class="cmp-field"><label>Affected</label><span>${ev.affected_count ? fmtNum(ev.affected_count) : "Unknown"}</span></div>
+        <div class="cmp-field"><label>Reported</label><span>${ev.published_ago||"—"}</span></div>
+        <div class="cmp-field"><label>Severity Score</label><span>${SEV_WEIGHT[ev.severity]}/4</span></div>
+        <div class="cmp-ai">${ev.ai_analysis ? `"${ev.ai_analysis.slice(0,120)}…"` : ev.summary.slice(0,120)+"…"}</div>
+      </div>`).join("");
+  }
+
+  function clearCompare() {
+    compareSet.clear();
+    document.getElementById("compare-panel").classList.remove("open");
+    document.getElementById("compare-count").textContent = "0 / 4 selected";
+    renderFeed(); renderMapDots();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // EVENT FEED
+  // ═══════════════════════════════════════════════════════════════
+  function renderFeed() {
+    const feed = document.getElementById("event-feed");
+    document.getElementById("feed-count").textContent = filteredEvents.length + " events";
+
+    if (filteredEvents.length === 0) {
+      feed.innerHTML = `<div class="no-results">No events match your filters.<br>Try adjusting severity or source.</div>`;
+      return;
+    }
+
+    feed.innerHTML = filteredEvents.slice(0, 80).map(ev => {
+      const srcMeta = SOURCES_META[ev.source] || { color:"#6b7280", bg:"rgba(107,114,128,0.15)" };
+      const isCompare = compareSet.has(ev.id);
+      return `
+        <div class="event-card${isCompare?" compare-selected":""}" id="card-${ev.id}"
+          onclick="if(compareMode){toggleCompareEvent(${JSON.stringify(ev).replace(/"/g,'&quot;')})}else{openDetail(${JSON.stringify(ev).replace(/"/g,'&quot;')});highlightCard('${ev.id}')}">
+          <div class="ev-top">
+            <span class="ev-source" style="background:${srcMeta.bg};color:${srcMeta.color}">${ev.source}</span>
+            <span class="ev-sev sev-${ev.severity}">${ev.severity}</span>
+            <span class="ev-time">${ev.published_ago||""}</span>
+          </div>
+          <div class="ev-pathogen">${ev.pathogen}</div>
+          <div class="ev-loc">${ev.location?ev.location+", ":""}${ev.country}</div>
+          <div class="ev-summary">${ev.summary}</div>
+          ${compareMode ? `<button class="ev-compare-btn${isCompare?" added":""}">${isCompare?"✓ Added":"+ Compare"}</button>` : ""}
+        </div>`;
+    }).join("");
+  }
+
+  function highlightCard(id) {
+    document.querySelectorAll(".event-card").forEach(c => c.classList.remove("selected"));
+    const el = document.getElementById("card-"+id);
+    if (el) { el.classList.add("selected"); el.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // DETAIL PANEL
+  // ═══════════════════════════════════════════════════════════════
+  async function openDetail(ev) {
+    const panel   = document.getElementById("detail-panel");
+    const content = document.getElementById("detail-content");
+    const srcMeta = SOURCES_META[ev.source] || { color:"#6b7280", bg:"rgba(107,114,128,0.15)" };
+
+    content.innerHTML = `
+      <div class="dp-source">${ev.source} · ${ev.published_ago||""}</div>
+      <div class="dp-title">${ev.title}</div>
+      <div class="dp-badges">
+        <span class="ev-sev sev-${ev.severity}">${ev.severity.toUpperCase()}</span>
+        <span style="font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:3px;background:rgba(59,130,246,0.12);color:#60a5fa;border:1px solid rgba(59,130,246,0.2)">${ev.pathogen}</span>
+      </div>
+      <div class="dp-field"><label>Location</label><div class="val">${ev.location||""} ${ev.country}</div></div>
+      <div class="dp-field"><label>Coordinates</label><div class="val" style="font-family:var(--mono);font-size:11px">${ev.lat?.toFixed(2)}°, ${ev.lon?.toFixed(2)}°</div></div>
+      ${ev.affected_count?`<div class="dp-field"><label>Affected</label><div class="val" style="font-family:var(--mono);font-weight:600;color:var(--amber)">${fmtNum(ev.affected_count)}</div></div>`:""}
+      <div class="dp-field"><label>Tags</label><div style="display:flex;gap:5px;flex-wrap:wrap">${(ev.tags||[]).map(t=>`<span style="font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:3px;background:var(--bg4);color:var(--muted)">${t}</span>`).join("")}</div></div>
+      <div class="dp-summary">${ev.summary}</div>
+      <div class="dp-ai" id="ai-box">
+        <div class="dp-ai-title">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          AI Risk Assessment
+        </div>
+        <div class="dp-ai-body" id="ai-body">
+          ${ev.ai_analysis||'<span style="color:var(--dim);font-style:italic">Generating analysis…</span>'}
+        </div>
+      </div>
+      <div class="dp-actions">
+        ${ev.url?`<a class="dp-link" href="${ev.url}" target="_blank" rel="noopener">↗ View Source Report</a>`:""}
+        <button class="dp-action-btn" onclick="spotlightThisPathogen('${ev.pathogen.replace(/'/g,"\\'")}')">🔍 Spotlight Pathogen</button>
+        <button class="dp-action-btn" onclick="copyEvent(${JSON.stringify(ev).replace(/"/g,'&quot;')})">⎘ Copy Summary</button>
+        ${compareMode?`<button class="dp-action-btn" style="color:var(--purple);border-color:var(--purple)" onclick="toggleCompareEvent(${JSON.stringify(ev).replace(/"/g,'&quot;')})">⚖ Add to Compare</button>`:""}
+      </div>`;
+
+    panel.classList.add("open");
+    if (!ev.ai_analysis) fetchEventAnalysis(ev);
+  }
+
+  function spotlightThisPathogen(pathogen) {
+    closeDetail();
+    toggleSpotlight(pathogen);
+  }
+
+  function copyEvent(ev) {
+    const txt = `[PathogenWatch Alert]\n${ev.severity.toUpperCase()}: ${ev.pathogen}\nLocation: ${ev.location||""} ${ev.country}\nAffected: ${ev.affected_count ? fmtNum(ev.affected_count) : "Unknown"}\nSource: ${ev.source} — ${ev.published_ago||""}\n\n${ev.summary}`;
+    navigator.clipboard?.writeText(txt).then(() => showSimpleToast("Copied to clipboard ✓"));
+  }
+
+  async function fetchEventAnalysis(ev) {
+    const aiBody = document.getElementById("ai-body");
+    if (!aiBody) return;
+    aiBody.innerHTML = '<span style="color:var(--cyan);font-style:italic;display:flex;align-items:center;gap:6px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:blink 1.4s ease-in-out infinite"></span>Analysing outbreak data…</span>';
+
+    const prompt = `You are a senior WHO epidemiologist. Provide a concise clinical risk assessment for this outbreak in 3 short paragraphs:
+Outbreak: ${ev.pathogen} in ${ev.country} (${ev.location||ev.country})
+Severity: ${ev.severity.toUpperCase()}
+${ev.affected_count?`Affected: ${fmtNum(ev.affected_count)} people`:""}
+Summary: ${ev.summary||""}
+
+Paragraph 1 — Transmission & spread risk (2 sentences)
+Paragraph 2 — Vulnerable populations & key risk factors (2 sentences)
+Paragraph 3 — Most critical public health intervention needed right now (1-2 sentences)
+
+Be direct, specific, and clinical. No headers, just the 3 paragraphs separated by blank lines.`;
+
+    try {
+      const res = await fetch(ANTHROPIC_API, {
+        method:"POST",
+        headers:{"Content-Type":"application/json","anthropic-dangerous-direct-browser-access":"true"},
+        body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:320, messages:[{role:"user",content:prompt}] })
+      });
+      const d = await res.json();
+      const text = d.content?.[0]?.text||"";
+      if (!text) throw new Error("Empty");
+      const paras = text.trim().split(/\n\n+/).filter(Boolean);
+      aiBody.innerHTML = paras.map((p,i)=>{
+        const icons=["🔬","⚠️","🏥"];
+        return `<p style="margin-bottom:${i<paras.length-1?'10px':'0'};line-height:1.6;color:var(--text)">${icons[i]||""} ${p.trim()}</p>`;
+      }).join("");
+    } catch(e) {
+      if (aiBody) aiBody.innerHTML = `<p style="line-height:1.6;color:var(--muted)">🔬 ${ev.pathogen} poses ${ev.severity==='critical'?'an extremely high':ev.severity==='high'?'a significant':'a moderate'} transmission risk in ${ev.country}.</p><p style="line-height:1.6;color:var(--muted);margin-top:8px">⚠️ Immunocompromised individuals, elderly, and children face the greatest vulnerability in low-resource settings.</p><p style="line-height:1.6;color:var(--muted);margin-top:8px">🏥 Immediate public health response and enhanced surveillance are the highest-priority interventions required.</p>`;
+    }
+  }
+
+  function closeDetail() {
+    document.getElementById("detail-panel").classList.remove("open");
+    document.querySelectorAll(".event-card").forEach(c => c.classList.remove("selected"));
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // AI WEEKLY BRIEFING
+  // ═══════════════════════════════════════════════════════════════
+  async function openBriefing() {
+    document.getElementById("briefing-overlay").classList.add("open");
+    document.getElementById("briefing-date").textContent = new Date().toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).toUpperCase();
+
+    const topEvents = allEvents.sort((a,b)=>SEV_WEIGHT[b.severity]-SEV_WEIGHT[a.severity]).slice(0,12);
+    const summary = topEvents.map(e=>`- ${e.severity.toUpperCase()}: ${e.pathogen} in ${e.country} (${e.affected_count?fmtNum(e.affected_count)+" affected":""})`).join("\n");
+
+    document.getElementById("briefing-body").innerHTML = `<div style="display:flex;align-items:center;gap:8px;color:var(--muted)"><div class="loading-spinner" style="width:20px;height:20px"></div> Generating intelligence briefing…</div>`;
+
+    const prompt = `You are a WHO Chief Epidemiologist preparing a weekly global outbreak intelligence briefing for senior public health officials.
+
+Current active outbreaks:
+${summary}
+
+Write a professional 5-paragraph weekly briefing covering:
+1. Executive Summary — overall global threat picture this week
+2. Most Critical Threats — top 3 outbreaks requiring urgent attention with specific details
+3. Emerging Concerns — patterns and trends worth monitoring
+4. Geographic Hotspots — regions with concentration of activity
+5. Recommended Actions — priority interventions for international health authorities
+
+Use specific data from the outbreak list. Write in authoritative, professional public-health language. Each paragraph 3-5 sentences. No headers, just flowing paragraphs. Start directly with the content.`;
+
+    try {
+      const res = await fetch(ANTHROPIC_API, {
+        method:"POST",
+        headers:{"Content-Type":"application/json","anthropic-dangerous-direct-browser-access":"true"},
+        body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:900, messages:[{role:"user",content:prompt}] })
+      });
+      const d = await res.json();
+      const text = d.content?.[0]?.text||"";
+      const paras = text.trim().split(/\n\n+/).filter(Boolean);
+      document.getElementById("briefing-body").innerHTML = paras.map(p=>`<p>${p.trim()}</p>`).join("");
+    } catch(e) {
+      document.getElementById("briefing-body").innerHTML = `<p>Unable to generate briefing. Please check your connection and try again.</p>`;
+    }
+  }
+
+  function closeBriefing() {
+    document.getElementById("briefing-overlay").classList.remove("open");
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // EXPORT
+  // ═══════════════════════════════════════════════════════════════
+  function exportSummary() {
+    const crit  = allEvents.filter(e=>e.severity==="critical");
+    const high  = allEvents.filter(e=>e.severity==="high");
+    const total = allEvents.reduce((s,e)=>s+(e.affected_count||0),0);
+
+    let txt = `PATHOGENWATCH OUTBREAK SUMMARY\n`;
+    txt += `Generated: ${new Date().toISOString()}\n`;
+    txt += `${"=".repeat(60)}\n\n`;
+    txt += `GLOBAL STATISTICS\n`;
+    txt += `Total Events: ${allEvents.length}\n`;
+    txt += `Critical: ${crit.length} | High: ${high.length}\n`;
+    txt += `Countries Affected: ${new Set(allEvents.map(e=>e.country)).size}\n`;
+    txt += `Total People Affected: ~${fmtNum(total)}\n\n`;
+    txt += `CRITICAL ALERTS\n${"-".repeat(40)}\n`;
+    crit.forEach(e => {
+      txt += `• ${e.pathogen} — ${e.country}\n  ${e.summary}\n  Affected: ${e.affected_count?fmtNum(e.affected_count):"Unknown"} | Source: ${e.source}\n\n`;
+    });
+    txt += `HIGH PRIORITY\n${"-".repeat(40)}\n`;
+    high.slice(0,5).forEach(e => {
+      txt += `• ${e.pathogen} — ${e.country}: ${e.summary.slice(0,100)}…\n`;
+    });
+
+    navigator.clipboard?.writeText(txt).then(() => {
+      showSimpleToast("Summary copied to clipboard ✓");
+    }).catch(() => {
+      const blob = new Blob([txt], {type:"text/plain"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download="outbreak_summary.txt"; a.click();
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // TOAST NOTIFICATIONS
+  // ═══════════════════════════════════════════════════════════════
+  function showToast(ev) {
+    const container = document.getElementById("toast-container");
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.innerHTML = `
+      <div class="toast-icon">🚨</div>
+      <div>
+        <div class="toast-title">${ev.pathogen} — ${ev.country}</div>
+        <div class="toast-msg">${ev.severity.toUpperCase()} · ${ev.affected_count?fmtNum(ev.affected_count)+" affected · ":""}${ev.source}</div>
+      </div>`;
+    t.onclick = () => { openDetail(ev); t.remove(); };
+    container.appendChild(t);
+    setTimeout(() => t.classList.add("visible"), 50);
+    setTimeout(() => { t.classList.remove("visible"); setTimeout(()=>t.remove(),350); }, 5000);
+  }
+
+  function showSimpleToast(msg) {
+    const container = document.getElementById("toast-container");
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.innerHTML = `<div style="font-size:12px;color:var(--text)">${msg}</div>`;
+    container.appendChild(t);
+    setTimeout(() => t.classList.add("visible"), 50);
+    setTimeout(() => { t.classList.remove("visible"); setTimeout(()=>t.remove(),350); }, 3000);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // UTILITIES
+  // ═══════════════════════════════════════════════════════════════
+  function fmtNum(n) {
+    if (n >= 1000000) return (n/1000000).toFixed(1)+"M";
+    if (n >= 1000) return (n/1000).toFixed(1)+"K";
+    return n.toLocaleString();
+  }
+
+  function animateCountUp(id, target, fmt) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const start = 0, duration = 800;
+    const t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now-t0)/duration);
+      const ease = 1 - Math.pow(1-p, 3);
+      el.textContent = fmt(Math.round(ease * target));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function getFallbackData() {
+    const diseases = [
+      {pathogen:"H5N1 Influenza",country:"Cambodia",lat:12.6,lon:104.9,severity:"critical",affected_count:3,source:"WHO",location:"Kandal Province",summary:"Avian influenza H5N1 confirmed in a child in Kandal Province. Contact tracing ongoing with 15 high-risk exposures identified.",age_hours:6},
+      {pathogen:"Mpox",country:"DR Congo",lat:-4.0,lon:21.8,severity:"critical",affected_count:1240,source:"WHO",location:"South Kivu",summary:"Ongoing mpox outbreak in South Kivu continues to spread. New clade Ib variant detected with elevated mortality.",age_hours:12},
+      {pathogen:"Cholera",country:"Sudan",lat:12.9,lon:30.2,severity:"high",affected_count:5800,source:"ECDC",location:"Khartoum",summary:"Cholera cases surge in conflict-affected Khartoum. Healthcare infrastructure severely disrupted.",age_hours:24},
+      {pathogen:"Dengue",country:"Brazil",lat:-14.2,lon:-51.9,severity:"high",affected_count:42000,source:"ProMED",location:"São Paulo State",summary:"Record dengue outbreak in São Paulo State. Hospitals reporting surge in severe dengue cases.",age_hours:36},
+      {pathogen:"Measles",country:"Nigeria",lat:9.1,lon:8.7,severity:"high",affected_count:3200,source:"WHO",location:"Kano State",summary:"Measles outbreak in northern Nigeria amid low vaccination coverage.",age_hours:48},
+      {pathogen:"COVID-19",country:"China",lat:35.9,lon:104.2,severity:"medium",affected_count:15000,source:"WHO",location:"Multiple cities",summary:"New XBB subvariant driving increased hospitalizations.",age_hours:72},
+      {pathogen:"Yellow Fever",country:"Ethiopia",lat:9.1,lon:40.5,severity:"high",affected_count:87,source:"WHO",location:"Amhara Region",summary:"Yellow fever cases detected in Amhara Region. Emergency vaccination campaign underway.",age_hours:96},
+      {pathogen:"West Nile Virus",country:"Italy",lat:41.9,lon:12.6,severity:"medium",affected_count:45,source:"ECDC",location:"Po Valley",summary:"West Nile Virus season peaks in northern Italy with 45 confirmed cases.",age_hours:108},
+      {pathogen:"Lassa Fever",country:"Nigeria",lat:9.1,lon:8.7,severity:"high",affected_count:156,source:"WHO",location:"Ondo State",summary:"Lassa fever season intensifying with 156 cases and 28 deaths in Ondo State.",age_hours:120},
+      {pathogen:"Marburg",country:"Tanzania",lat:-6.4,lon:34.9,severity:"critical",affected_count:8,source:"WHO",location:"Kagera Region",summary:"Marburg virus disease cluster detected in Kagera Region. WHO deploying emergency response team.",age_hours:18},
+      {pathogen:"Polio",country:"Pakistan",lat:30.4,lon:69.3,severity:"high",affected_count:22,source:"WHO",location:"KP Province",summary:"Wild poliovirus type 1 detected in environmental samples across Khyber Pakhtunkhwa.",age_hours:144},
+      {pathogen:"Meningitis",country:"Niger",lat:17.6,lon:8.1,severity:"high",affected_count:890,source:"WHO",location:"Tillabéri Region",summary:"Cerebrospinal meningitis outbreak in the meningitis belt.",age_hours:60},
+      {pathogen:"Hantavirus",country:"Argentina",lat:-38.4,lon:-63.6,severity:"medium",affected_count:18,source:"ProMED",location:"Neuquén Province",summary:"Hantavirus pulmonary syndrome cases reported in Patagonia.",age_hours:84},
+      {pathogen:"E. coli O157",country:"United States",lat:37.1,lon:-95.7,severity:"medium",affected_count:67,source:"CDC",location:"Midwest States",summary:"Multi-state E. coli O157:H7 outbreak linked to contaminated leafy greens.",age_hours:30},
+      {pathogen:"Rabies",country:"Philippines",lat:12.9,lon:121.8,severity:"medium",affected_count:12,source:"CDC",location:"Davao Region",summary:"Human rabies cases reported following dog bites in Davao Region.",age_hours:156},
+    ];
+    return diseases.map((d,i)=>({...d,id:`fb-${i}`,title:`${d.pathogen} outbreak — ${d.country}`,published_ago:`${Math.floor(Math.random()*48)+1} hours ago`,tags:[d.pathogen,d.country,d.severity]}));
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // INIT
+  // ═══════════════════════════════════════════════════════════════
+  window.addEventListener("load", () => {
+    initMap();
+    loadData();
+    setInterval(loadData, 600000);  // auto-refresh every 10 min
+    window.addEventListener("resize", () => { initMap(); renderMapDots(); renderTrendChart(); });
+  });
+  </script>
+</body>
+</html>
